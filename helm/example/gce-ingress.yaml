@@ -1,4 +1,4 @@
-apiVersion: extensions/v1beta1
+apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   annotations:
@@ -16,18 +16,30 @@ spec:
   - host: api.tiledesk.local
     http:
       paths:
-      - backend:
-          serviceName: my-tiledesk-server
-          servicePort: 80
+      - pathType: Prefix
+        path: /
+        backend:
+          service:
+            name: my-tiledesk-server
+            port:
+              number: 80
   - host: widget.tiledesk.local
     http:
       paths:
-      - backend:
-          serviceName: my-tiledesk-webwidget
-          servicePort: 80
+      - pathType: Prefix
+        path: /
+        backend:
+          service:
+            name: my-tiledesk-webwidget
+            port:
+              number: 80
   - host: console.tiledesk.local
     http:
       paths:
-      - backend:
-          serviceName: my-tiledesk-dashboard
-          servicePort: 80
+      - pathType: Prefix
+        path: /
+        backend:
+          service:
+            name: my-tiledesk-dashboard
+            port:
+              number: 80
