@@ -1,18 +1,18 @@
 dependencies:
 - name: common
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 2.11.1
+  version: 2.41.0
 - name: mongodb
   repository: https://charts.bitnami.com/bitnami
-  version: 13.18.5
+  version: 15.6.26
 - name: rabbitmq
   repository: https://charts.bitnami.com/bitnami
-  version: 12.0.13
+  version: 14.7.0
 - name: redis
   repository: https://charts.bitnami.com/bitnami
   version: 17.17.1
-- name: postgresql
-  repository: https://charts.bitnami.com/bitnami
-  version: 12.8.1
-digest: sha256:3c5b18325edaadb1e05caa56231f1ce207a5479828fe12cd966acf564533640b
-generated: "2025-07-16T12:44:34.275498+02:00"
+- name: qdrant
+  repository: https://qdrant.github.io/qdrant-helm
+  version: 1.15.4
+digest: sha256:259069a7c1ae284015bde5ebd6c33b4061a0f769aefc983868e57261f14c7439
+generated: "2026-12-03T15:08:45.394623+01:00"

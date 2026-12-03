@@ -22,3 +22,5 @@
 *.tmproj
 .vscode/
 releases/
+# Environment overrides are not part of the published chart.
+values-*.yaml

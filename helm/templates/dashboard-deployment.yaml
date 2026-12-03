@@ -45,16 +45,6 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: WIDGET_LOCATION
-            - name: BOT_CREDENTIAL_URL
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: DIALOGFLOW_BOT_CREDENTIAL_URL  
-            - name: RASA_BOT_CREDENTIAL_URL
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: RASA_BOT_CREDENTIAL_URL 
             - name: SERVER_BASE_URL
               valueFrom:
                 configMapKeyRef:
@@ -120,11 +110,17 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: CDS_BASE_URL
+            - name: CDS_V3_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CDS_V3_URL
             - name: PROMO_BANNER_URL
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: PROMO_BANNER_URL
+            ######   FIREBASE: start  ######       
             - name: FIREBASE_APIKEY 
               valueFrom:
                 configMapKeyRef:
@@ -165,6 +161,7 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: FIREBASE_VAPID
+            ######   FIREBASE: end  ###### 
             - name: COMMUNITY_TEMPLATES_URL
               valueFrom:
                 configMapKeyRef:
@@ -180,17 +177,44 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: TICKETING_EMAIL
+            - name: PINECONE_RERANKING
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_RERANKING
+                  optional: true
+            - name: ANALYTICS_API_BASE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: ANALYTICS_API_BASE
+                  optional: true
+            - name: ANALYTICS_EMBED_BASE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: ANALYTICS_EMBED_BASE
+                  optional: true
+            - name: CHATBOT_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CHATBOT_VERSION
+                  optional: true
             - name: AI_MODELS
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: AI_MODELS
-            - name: PINECONE_RERANKING
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: PINECONE_RERANKING
-                  optional: true                 
+            {{- with .Values.executionsAddon }}
+            {{- with .dashboard }}
+            {{- with .baseUrl }}
+            # Execution traceability add-on: set = the Executions entry shows. Not rendered while empty.
+            - name: EXECUTIONS_BASE_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
           ports:
             - name: dashboard-http
               containerPort: 80

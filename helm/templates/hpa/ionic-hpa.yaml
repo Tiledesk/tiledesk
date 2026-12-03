@@ -1,0 +1,49 @@
+{{- if .Values.ionic.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-ionic-hpa
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: ionic
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "tiledesk.fullname" . }}-ionic
+  minReplicas: {{ .Values.ionic.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.ionic.autoscaling.maxReplicas }}
+  metrics:
+  {{- if .Values.ionic.autoscaling.targetCPUUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.ionic.autoscaling.targetCPUUtilizationPercentage }}
+  {{- end }}
+  {{- if .Values.ionic.autoscaling.targetMemoryUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.ionic.autoscaling.targetMemoryUtilizationPercentage }}
+  {{- end }}   
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+      - type: Pods
+        value: 4
+        periodSeconds: 15
+      selectPolicy: Max
+{{- end }}

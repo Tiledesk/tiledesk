@@ -50,6 +50,11 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: FEATURES_TOKEN
+            - name: REMOTE_JS_SRC
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: REMOTE_JS_SRC
             - name: CHAT21_ENGINE
               valueFrom:
                   configMapKeyRef:
@@ -80,11 +85,6 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: PUSH_ENGINE
-            - name: FIREBASE_TENANT
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: FIREBASE_TENANT
             - name: LOG_LEVEL
               valueFrom:
                 configMapKeyRef:
@@ -110,6 +110,12 @@ spec:
                   configMapKeyRef:
                     name: {{ include "tiledesk.fullname" . }}-config
                     key: API_BASEIMAGE_URL
+            ######   FIREBASE: start  ######
+            - name: FIREBASE_TENANT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_TENANT
             - name: FIREBASE_PROJECT_ID
               valueFrom:
                   configMapKeyRef:
@@ -145,6 +151,7 @@ spec:
                   configMapKeyRef:
                     name: {{ include "tiledesk.fullname" . }}-config
                     key: FIREBASE_APP_ID
+            ######   FIREBASE: end  ######
             - name: WS_URL_RELATIVE
               valueFrom:
                 configMapKeyRef:
@@ -175,6 +182,11 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: EMAIL_SECTION
+            - name: TICKET_SECTION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: TICKET_SECTION
             - name: WHATSAPP_TEMPLATES_SECTION
               valueFrom:
                 configMapKeyRef:
@@ -194,7 +206,7 @@ spec:
               valueFrom:
                   configMapKeyRef:
                     name: {{ include "tiledesk.fullname" . }}-config
-                    key: BRAND_SRC                     
+                    key: BRAND_SRC                 
           ports:
             - name: ionic-http
               containerPort: 80

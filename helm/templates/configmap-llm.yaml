@@ -1,0 +1,55 @@
+{{- if .Values.backendllm_train.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name:  {{ include "tiledesk.fullname" . }}-config-llm
+  labels:  {{ include "tiledesk.labels" . | nindent 4 }}
+data:
+
+  KB_ENDPOINT_TRAIN: {{if .Values.KB_ENDPOINT_TRAIN}}{{ .Values.KB_ENDPOINT_TRAIN | quote }}{{ else }}http://{{ include "tiledesk.fullname" . }}-backendllm-train/api{{ end }}
+  KB_ENDPOINT_QA: {{if .Values.KB_ENDPOINT_QA}}{{ .Values.KB_ENDPOINT_QA | quote }}{{ else }}http://{{ include "tiledesk.fullname" . }}-backendllm-qa/api{{ end }}
+  KB_ENDPOINT_TRAIN_GPU: {{if .Values.KB_ENDPOINT_TRAIN_GPU}}{{ .Values.KB_ENDPOINT_TRAIN_GPU | quote }}{{ else }}http://{{ include "tiledesk.fullname" . }}-backendllm-train-gpu/api{{ end }}
+  KB_ENDPOINT_QA_GPU: {{if .Values.KB_ENDPOINT_QA_GPU}}{{ .Values.KB_ENDPOINT_QA_GPU | quote }}{{ else }}http://{{ include "tiledesk.fullname" . }}-backendllm-qa-gpu/api{{ end }}
+  
+  {{if .Values.PINECONE_API_KEY}}PINECONE_API_KEY: {{ .Values.PINECONE_API_KEY | quote }}{{ end }}
+  {{if .Values.PINECONE_INDEX}}PINECONE_INDEX: {{ .Values.PINECONE_INDEX | quote }}{{ end }}
+  {{if .Values.PINECONE_INDEX_HYBRID}}PINECONE_INDEX_HYBRID: {{ .Values.PINECONE_INDEX_HYBRID | quote }}{{ end }}
+  {{if .Values.PINECONE_TYPE}}PINECONE_TYPE: {{ .Values.PINECONE_TYPE | quote }}{{ end }}
+  {{if .Values.PINECONE_TYPE_HYBRID}}PINECONE_TYPE_HYBRID: {{ .Values.PINECONE_TYPE_HYBRID | quote }}{{ end }}
+  {{if .Values.PINECONE_RERANKING}}PINECONE_RERANKING: {{ .Values.PINECONE_RERANKING | quote }}{{ end }}
+  {{if .Values.PINECONE_RERANKING_MODEL}}PINECONE_RERANKING_MODEL: {{ .Values.PINECONE_RERANKING_MODEL | quote }}{{ end }}
+  {{if .Values.RERANKING_MODEL}}RERANKING_MODEL: {{ .Values.RERANKING_MODEL | quote }}{{ end }}
+  {{if .Values.PINECONE_WRITE_DISABLED}}PINECONE_WRITE_DISABLED: {{ .Values.PINECONE_WRITE_DISABLED | quote }}{{ end }}
+  
+  LLM_REDIS_URL: {{if .Values.LLM_REDIS_URL}}{{ .Values.LLM_REDIS_URL | quote }}{{ else }}"redis://{{ include "tiledesk.dependency.fullname" (list . "redis") }}-master:{{ .Values.CACHE_REDIS_PORT }}/15"{{ end }}
+  
+  TILELLM_ROLE_TRAIN: {{ .Values.TILELLM_ROLE_TRAIN | quote }}
+  TILELLM_ROLE_QA: {{ .Values.TILELLM_ROLE_QA | quote }}
+  {{if .Values.TILELLM_TIMEOUT}}TILELLM_TIMEOUT: {{ .Values.TILELLM_TIMEOUT | quote }}{{ end }}
+  {{if .Values.WORKERS}}WORKERS: {{ .Values.WORKERS | quote }}{{ end }}
+  {{if .Values.WORKERS_TRAIN}}WORKERS_TRAIN: {{ .Values.WORKERS_TRAIN | quote }}{{end}}
+  {{if .Values.JOB_TOPIC_EXCHANGE_TRAIN}}JOB_TOPIC_EXCHANGE_TRAIN: {{ .Values.JOB_TOPIC_EXCHANGE_TRAIN | quote }}{{ end }}
+  {{if .Values.JOB_TOPIC_EXCHANGE_TRAIN_HYBRID}}JOB_TOPIC_EXCHANGE_TRAIN_HYBRID: {{ .Values.JOB_TOPIC_EXCHANGE_TRAIN_HYBRID | quote }}{{ end }}
+  TRAIN_PREFETCH: {{ .Values.TRAIN_PREFETCH | quote }}
+  JWT_SECRET_KEY_LLM: {{ .Values.JWT_SECRET_KEY_LLM | quote}}
+  LOG_LEVEL_LLM: {{ .Values.LOG_LEVEL_LLM | quote }}
+  KB_ENDPOINT_DEV: {{ .Values.KB_ENDPOINT_DEV | quote }}
+  KB_WEBHOOK_TOKEN: {{ .Values.KB_WEBHOOK_TOKEN | quote }}
+
+  {{ if .Values.ENABLE_TASKIQ}}ENABLE_TASKIQ: {{ .Values.ENABLE_TASKIQ | quote }}{{ end }}
+  {{ if .Values.ENABLE_GRAPHRAG}}ENABLE_GRAPHRAG: {{ .Values.ENABLE_GRAPHRAG | quote }}{{ end }}
+  {{ if .Values.ENABLE_GRAPHRAG_FALKOR}}ENABLE_GRAPHRAG_FALKOR: {{ .Values.ENABLE_GRAPHRAG_FALKOR | quote }}{{ end }}
+  {{ if .Values.ENABLE_PDF_OCR}}ENABLE_PDF_OCR: {{ .Values.ENABLE_PDF_OCR | quote }}{{ end }}
+  {{ if .Values.ENABLE_CONVERSION}}ENABLE_CONVERSION: {{ .Values.ENABLE_CONVERSION | quote }}{{ end }}
+  {{ if .Values.ENABLE_TOOLS_REGISTRY}}ENABLE_TOOLS_REGISTRY: {{ .Values.ENABLE_TOOLS_REGISTRY | quote }}{{ end }}
+  {{ if .Values.ENABLE_API_V2}}ENABLE_API_V2: {{ .Values.ENABLE_API_V2 | quote }}{{ end }}
+
+  {{if .Values.INDEX_TYPE}}INDEX_TYPE: {{ .Values.INDEX_TYPE | quote }}{{ end }}
+  {{if .Values.INDEX_NAME}}INDEX_NAME: {{ .Values.INDEX_NAME | quote }}{{ end }}
+  {{if .Values.VECTOR_SIZE}}VECTOR_SIZE: {{ .Values.VECTOR_SIZE | quote }}{{ end }}
+  {{if .Values.VECTOR_STORE_NAME}}VECTOR_STORE_NAME: {{ .Values.VECTOR_STORE_NAME | quote }}{{ end }}
+  VECTOR_STORE_HOST: {{if .Values.VECTOR_STORE_HOST}}{{ .Values.VECTOR_STORE_HOST | quote }}{{ else }}{{ include "tiledesk.dependency.fullname" (list . "qdrant") | quote }}{{ end }}
+  {{if .Values.VECTOR_STORE_PORT}}VECTOR_STORE_PORT: {{ .Values.VECTOR_STORE_PORT | quote }}{{ end }}
+  {{if .Values.VECTOR_STORE_DEPLOYMENT}}VECTOR_STORE_DEPLOYMENT: {{ .Values.VECTOR_STORE_DEPLOYMENT | quote }}{{ end }}
+
+{{- end -}}

@@ -238,6 +238,11 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: MONGODB_LOGS_URI
+            - name: ANALYTICS_READ_PREFERENCE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: ANALYTICS_READ_PREFERENCE
             - name: RESTHOOK_ENABLED
               valueFrom:
                 configMapKeyRef:
@@ -385,6 +390,11 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: FB_APP_SECRET
+            - name: CONFIGURATION_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CONFIGURATION_ID
             - name: MESSENGER_VERIFY_TOKEN
               valueFrom:
                 configMapKeyRef:
@@ -520,6 +530,67 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_ENABLE
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_DELAY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_DELAY
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_ENABLE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_ENABLE
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_FILTER_ONLY_PROJECT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_FILTER_ONLY_PROJECT
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_DELAY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_DELAY
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+                  optional: true
             - name: ENABLE_REDIS_SESSION
               valueFrom:
                 configMapKeyRef:
@@ -545,26 +616,6 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: OPENAI_ENDPOINT
-            - name: KB_ENDPOINT
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: KB_ENDPOINT
-            - name: KB_ENDPOINT_QA
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: KB_ENDPOINT_QA
-            - name: KB_ENDPOINT_TRAIN
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: KB_ENDPOINT_TRAIN
-            - name: AI_ENDPOINT
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: AI_ENDPOINT
             - name: TELEGRAM_API_URL
               valueFrom:
                 configMapKeyRef:
@@ -591,11 +642,6 @@ spec:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: JOB_TOPIC_EXCHANGE
                   optional: true
-            - name: JOB_TOPIC_EXCHANGE_TRAIN
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: JOB_TOPIC_EXCHANGE_TRAIN
             - name: GPTKEY
               valueFrom:
                 configMapKeyRef:
@@ -620,12 +666,7 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
-                  key: HUBSPOT_ENDPOINT
-            - name: WS_HISTORY_REQUESTS_LIMIT
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: WS_HISTORY_REQUESTS_LIMIT     
+                  key: HUBSPOT_ENDPOINT     
             - name: BRAND_NAME
               valueFrom:
                 configMapKeyRef:
@@ -660,83 +701,27 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: AI_MODELS
-            ######   VOICE VXML: start  ######
-            - name: VOICE_SECRET
+            - name: WS_HISTORY_REQUESTS_LIMIT
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
-                  key: VOICE_SECRET
-                  optional: true
-            - name: VOICE_LOG
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: VOICE_LOG    
-            - name: BASE_POOLING_DELAY
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: BASE_POOLING_DELAY
-                  optional: true
-            - name: MAX_POLLING_TIME
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: MAX_POLLING_TIME
-                  optional: true
-            - name: BATCH_WINDOW_MS
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: BATCH_WINDOW_MS
-                  optional: true
-            - name: VOICE_ENABLED
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: VOICE_ENABLED
-                  optional: true
-            ######   VOICE VXML: end  ######
+                  key: WS_HISTORY_REQUESTS_LIMIT
             - name: SMS_LOG
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: SMS_LOG
-            - name: JWT_SECRET_KEY
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: JWT_SECRET_KEY_LLM
-            - name: PINECONE_INDEX
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: PINECONE_INDEX
-                  optional: true
-            - name: PINECONE_TYPE
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: PINECONE_TYPE
-                  optional: true
-            - name: PINECONE_RERANKING
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: PINECONE_RERANKING
-                  optional: true
-            - name: PINECONE_API_KEY
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: PINECONE_API_KEY
-                  optional: true
             - name: FLOW_LOGS_ENABLED
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: FLOW_LOGS_ENABLED
                   optional: true
+            - name: TILEBOT_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: TILEBOT_ENDPOINT
             - name: MAX_UPLOAD_FILE_SIZE
               valueFrom:
                 configMapKeyRef:
@@ -754,21 +739,21 @@ spec:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: ASSETS_FILES_ALLOW_LIST
                   optional: true
-            - name: REQUEST_RETENTION_ENABLED
+            - name: ANALYTICS_INGEST_URL
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
-                  key: REQUEST_RETENTION_ENABLED
+                  key: ANALYTICS_INGEST_URL
                   optional: true
-            - name: DEFAULT_RETENTION_DAYS
+            - name: COMMUNITY_VERSION
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
-                  key: DEFAULT_RETENTION_DAYS
+                  key: COMMUNITY_VERSION
                   optional: true
 
             ######   SCHEDULER: start  ######
-            {{- if .Values.SCHEDULER_ENABLED }}
+            {{- if ((.Values.scheduler).enabled) }}
             - name: SCHEDULER_BASEURL
               valueFrom:
                 configMapKeyRef:
@@ -784,30 +769,180 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config-scheduler
                   key: SCHEDULER_PROJECT
+            {{- end }}
+            ######   SCHEDULER: end  ######
+
+            ######   LLM: start  ######
+            - name: KB_ENDPOINT_TRAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_ENDPOINT_TRAIN
+                  optional: true
+            - name: KB_ENDPOINT_QA
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_ENDPOINT_QA
+                  optional: true
+            - name: KB_ENDPOINT_TRAIN_GPU
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_ENDPOINT_TRAIN_GPU
+                  optional: true
+            - name: KB_ENDPOINT_QA_GPU
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_ENDPOINT_QA_GPU
+                  optiona: true
+            - name: PINECONE_API_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_API_KEY
+                  optional: true
+            - name: PINECONE_INDEX
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_INDEX
+                  optional: true
+            - name: PINECONE_INDEX_HYBRID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_INDEX_HYBRID
+                  optional: true
+            - name: PINECONE_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_TYPE
+                  optional: true
+            - name: PINECONE_TYPE_HYBRID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_TYPE_HYBRID
+                  optional: true
+            - name: PINECONE_RERANKING
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_RERANKING
+                  optional: true
+            - name: RERANKING_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: RERANKING_MODEL
+                  optional: true
+            - name: PINECONE_RERANKING_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_RERANKING_MODEL
+                  optional: true
+            - name: PINECONE_WRITE_DISABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_WRITE_DISABLED
+                  optional: true
+            - name: JOB_TOPIC_EXCHANGE_TRAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: JOB_TOPIC_EXCHANGE_TRAIN
+                  optional: true
+            - name: JOB_TOPIC_EXCHANGE_TRAIN_HYBRID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: JOB_TOPIC_EXCHANGE_TRAIN_HYBRID
+                  optional: true
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: JWT_SECRET_KEY_LLM
+                  optional: true
+            - name: INDEX_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: INDEX_TYPE
+                  optional: true
+            - name: INDEX_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: INDEX_NAME
+                  optional: true
+            - name: VECTOR_SIZE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: VECTOR_SIZE
+                  optional: true
+            - name: VECTOR_STORE_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: VECTOR_STORE_NAME
+                  optional: true
+            - name: VECTOR_STORE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: VECTOR_STORE_HOST
+                  optional: true
+            - name: VECTOR_STORE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: VECTOR_STORE_PORT
+                  optional: true
+            - name: VECTOR_STORE_DEPLOYMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: VECTOR_STORE_DEPLOYMENT
+                  optional: true
             - name: KB_WEBHOOK_TOKEN
               valueFrom:
                 configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config-scheduler
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
                   key: KB_WEBHOOK_TOKEN
-            {{- end }} 
-            ######   SCHEDULER: end  ######
-
-            - name: FLOW_ATTRIBUTES_TTL
+            ######   LLM: end  ######
+            
+            - name: DOCSPARSE_BASEURL
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
-                  key: FLOW_ATTRIBUTES_TTL
+                  key: DOCSPARSE_BASEURL
                   optional: true
-            # - name: TILEBOT_ENDPOINT
-            #   valueFrom:
-            #     configMapKeyRef:
-            #       name: {{ include "tiledesk.fullname" . }}-config
-            #       key: TILEBOT_ENDPOINT
-            # - name: BOT_RASA_ENDPOINT
-            #   valueFrom:
-            #     configMapKeyRef:
-            #       name: {{ include "tiledesk.fullname" . }}-config
-            #       key: BOT_RASA_ENDPOINT                  
+            - name: MAX_BULK_ROWS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: MAX_BULK_ROWS
+                  optional: true
+            {{- if .Values.executionsAddon }}
+            {{- if .Values.executionsAddon.server }}
+            {{- if .Values.executionsAddon.server.amqp }}
+            # Execution traceability add-on: the server mounts the Activities consumer, refire route and
+            # audit verbs only when EXECUTIONS_AMQP_URL is set. Not rendered while executionsAddon.server.amqp is false.
+            - name: EXECUTIONS_AMQP_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOUDAMQP_URL
+            {{- end }}
+            {{- end }}
+            {{- end }}
           ports:
             - name: server-http
               containerPort: 3000

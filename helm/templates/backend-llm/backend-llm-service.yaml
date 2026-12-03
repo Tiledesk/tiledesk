@@ -1,0 +1,21 @@
+{{- if .Values.backendllm_train.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-backendllm-train
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backendllm-train
+spec:
+  type: {{ .Values.backendllm_train.service.type }}
+  ports:
+    - port: {{ .Values.backendllm_train.service.port }}
+      targetPort: train-llm-http
+      protocol: TCP
+      name: train-llm-http
+    - port: {{ .Values.backendllm_train.worker.port }}
+      targetPort: worker-http
+      protocol: TCP
+      name: worker-http
+  selector: {{ include "tiledesk.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: backendllm-train
+{{- end -}}

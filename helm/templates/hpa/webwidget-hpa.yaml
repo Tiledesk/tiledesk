@@ -1,0 +1,49 @@
+{{- if .Values.webwidget.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-webwidget-hpa
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: webwidget
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "tiledesk.fullname" . }}-webwidget
+  minReplicas: {{ .Values.webwidget.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.webwidget.autoscaling.maxReplicas }}
+  metrics:
+  {{- if .Values.webwidget.autoscaling.targetCPUUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.webwidget.autoscaling.targetCPUUtilizationPercentage }}
+  {{- end }}
+  {{- if .Values.webwidget.autoscaling.targetMemoryUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.webwidget.autoscaling.targetMemoryUtilizationPercentage }}
+  {{- end }}   
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+      - type: Pods
+        value: 4
+        periodSeconds: 15
+      selectPolicy: Max
+{{- end }}

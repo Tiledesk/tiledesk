@@ -2,6 +2,8 @@
 
 [Tiledesk](https://www.tiledesk.com/) is an open source live chat platform.
 
+I moduli a pagamento (per esempio Queues) sono chart separati su un registry OCI privato. Si installano nello stesso namespace di questo chart e rileggono la sua ConfigMap, senza reimpostare database e URL. La guida è in [README-MODULI-PRIVATI.md](./README-MODULI-PRIVATI.md).
+
 ## Introduction
 
 This chart bootstraps a Tiledesk deployment on a [Kubernetes](http://kubernetes.io) cluster using the [Helm](https://helm.sh) package manager.
@@ -18,30 +20,18 @@ To install the Tiledesk chart, you need an existing Kubernetes cluster.
 The requirements of the single pods can vary dependent on the model size and the number of users. We recommend providing at least the following resources:
 
 
-| Deployment                     | CPU | Memory |
-|--------------------------------|-----|--------|
-| tiledesk-server                | 1   | 1GB    |
-| tiledesk-dashboard             | 0,2 | 200MB  |
-| tiledesk-cds                   | 0,2 | 200MB  |
-| chat21-server                  | 0,5 | 512MB  |
-| chat21-http-server             | 0,2 | 200MB  |
-| chat21-web-widget              | 0,2 | 200MB  |
-| chat21-ionic                   | 0,2 | 200MB  |
-| rabbitmq                       | 0,5 | 1GB    |
-| redis                          | 0,5 | 8GB    |
-| mongodb                        | 0,5 | 4GB    |
+| Deployment         | CPU | Memory |
+|--------------------|-----|--------|
+| tiledesk-server    | 1   | 1GB    |
+| mongodb            | 0,5 | 512MB  |
+| tiledesk-dashboard | 0,2 | 200MB  |
+| chat21-web-widget  | 0,2 | 200MB  |
+| chat21-ionic       | 0,2 | 200MB  |
+| chat21-server      | 0,5 | 512MB  |
+| chat21-http-server | 0,2 | 200MB  |
+| rabbitmq           | 0,2 | 512MB  |
 
 We recommend a size at least 30 GiB for the database volume claim.
-
-Recommented size for your production environment could be the follow:
-| Storage                        | Volume |
-|--------------------------------|--------|
-| rabbitmq                       | 8GB    |
-| redis                          | 8GB    | 
-| mongodb                        | 100GB  |
-
-
-
 
 N1-standard-1 type is the minimum cluster type if you choose GKE.
 
@@ -211,6 +201,11 @@ git repo clone tdchatserver
 ```console
 helm upgrade --recreate-pods my-tiledesk tiledesk/tiledesk
 ```
+## Access to RabbitMQ console
+
+user: admin
+password: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJhOWI5ZTY1OS03NTMwLTQ5MGEtYTE4Ni02NjFiNmU0ZmMyOTciLCJzdWIiOiJhZG1pbiIsInNjb3BlIjpbInJhYmJpdG1xLnJlYWQ6Ki8qLyoiLCJyYWJiaXRtcS53cml0ZToqLyovKiIsInJhYmJpdG1xLnRhZzphZG1pbmlzdHJhdG9yIiwicmFiYml0bXEuY29uZmlndXJlOiovKi8qIl0sImNsaWVudF9pZCI6ImFkbWluIiwiY2lkIjoiYWRtaW4iLCJhenAiOiJhZG1pbiIsInVzZXJfaWQiOiJhZG1pbiIsImFwcF9pZCI6InRpbGVjaGF0IiwiaWF0IjoxNzQ3MTQ5MTQyLCJleHAiOjIwNTgxODkxNDIsImF1ZCI6WyJyYWJiaXRtcSIsImFkbWluIl0sImtpZCI6InRpbGVkZXNrLWtleSIsInRpbGVkZXNrX2FwaV9yb2xlcyI6InVzZXIifQ.kMtJghcf1Tbm1j5hTnrPhp8iYhNkwITJ6ezokutL4Jo
+
 
 ## Uninstalling the Chart
 
@@ -221,3 +216,4 @@ helm delete my-tiledesk
 ```
 
 The command removes all the Kubernetes components associated with the chart and deletes the release.
+
