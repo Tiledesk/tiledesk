@@ -1,0 +1,49 @@
+{{- if .Values.backendllm_train.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-backendllm-train-hpa
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backendllm-train
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "tiledesk.fullname" . }}-backendllm-train
+  minReplicas: {{ .Values.backendllm_train.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.backendllm_train.autoscaling.maxReplicas }}
+  metrics:
+  {{- if .Values.backendllm_train.autoscaling.targetCPUUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.backendllm_train.autoscaling.targetCPUUtilizationPercentage }}
+  {{- end }}
+  {{- if .Values.backendllm_train.autoscaling.targetMemoryUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.backendllm_train.autoscaling.targetMemoryUtilizationPercentage }}
+  {{- end }}   
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+      - type: Pods
+        value: 4
+        periodSeconds: 15
+      selectPolicy: Max
+{{- end }}

@@ -1,0 +1,209 @@
+{{- if .Values.cds_v3.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-cds-v3
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: design-studio
+spec:
+{{- if not .Values.cds_v3.autoscaling.enabled }}
+  replicas: {{ .Values.cds_v3.replicas | default .Values.replicaCount }}
+{{- end }}
+  selector:
+    matchLabels: {{ include "tiledesk.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: design-studio-v3
+  template:
+    metadata:
+    {{- with .Values.podAnnotations }}
+      annotations:       
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+      labels: {{ include "tiledesk.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: design-studio-v3
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "tiledesk.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.cds_v3.image.repository }}:{{ .Values.cds_v3.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.cds_v3.image.pullPolicy }}
+          env:  
+            - name: FEATURES_TOKEN  
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FEATURES_TOKEN
+            - name: SERVER_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: SERVER_BASE_URL
+            - name: BRAND_SRC
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: BRAND_SRC
+            - name: REMOTE_JS_SRC
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: REMOTE_JS_SRC
+            - name: WIDGET_LOCATION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: WIDGET_LOCATION
+            - name: DASHBOARD_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: DASHBOARD_URL
+            - name: WHATSAPP_TEMPLATES_BASE_URL
+              valueFrom:
+                  configMapKeyRef:
+                    name: {{ include "tiledesk.fullname" . }}-config
+                    key: WHATSAPP_TEMPLATES_BASE_URL
+            - name: WS_URL_RELATIVE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: WS_URL_RELATIVE
+            - name: UPLOAD_ENGINE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: UPLOAD_ENGINE
+            - name: API_BASEIMAGE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: API_BASEIMAGE_URL
+            - name: FILE_UPLOAD_ACCEPT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FILE_UPLOAD_ACCEPT
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: LOG_LEVEL
+            - name: AI_MODELS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: AI_MODELS
+            - name: FLOW_BUILDER_TOOLS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FLOW_BUILDER_TOOLS_URL
+                  optional: true
+            - name: PINECONE_RERANKING
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_RERANKING
+                  optional: true
+            - name: CDS_STORAGE_PREFIX
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CDS_STORAGE_PREFIX_V3
+            - name: PHONE_NUMBER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: PHONE_NUMBER
+            - name: MQTT_APPID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: MQTT_APPID
+            - name: MQTT_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: MQTT_MANAGER_URL
+            ######   FIREBASE: start  ######
+            - name: FIREBASE_APIKEY 
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_APIKEY
+            - name: FIREBASE_AUTHDOMAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_AUTHDOMAIN
+            - name: FIREBASE_DATABASEURL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_DATABASEURL
+            - name: FIREBASE_PROJECT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_PROJECT_ID
+            - name: FIREBASE_STORAGEBUCKET
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_STORAGEBUCKET
+            - name: FIREBASE_MESSAGINGSENDERID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_MESSAGINGSENDERID
+            - name: FIREBASE_APP_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_APP_ID
+            - name: FIREBASE_VAPID
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FIREBASE_VAPID
+            ######   FIREBASE: end  ######
+            - name: AGENT_CHAT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CDS_AGENT_CHAT_URL  
+                  optional: true
+          ports:
+            - name: cds-http
+              containerPort: 80
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: cds-http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: cds-http
+          resources:
+            {{- toYaml .Values.cds_v3.resources | nindent 12 }}
+      {{- with (.Values.cds_v3.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.cds_v3.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end -}}

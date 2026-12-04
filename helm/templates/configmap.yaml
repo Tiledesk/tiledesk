@@ -6,48 +6,56 @@ metadata:
 data:
 
   {{if .Values.EMAIL_BCC}}EMAIL_BCC: {{ .Values.EMAIL_BCC | quote }}{{ end }}
-
+  
   # ----- DASHBOARD ------- 
-  DIALOGFLOW_BOT_CREDENTIAL_URL: {{ .Values.DIALOGFLOW_BOT_CREDENTIAL_URL | quote }}
-  RASA_BOT_CREDENTIAL_URL: {{ .Values.RASA_BOT_CREDENTIAL_URL | quote }}
-  SERVER_BASE_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.SERVER_BASE_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.SERVER_BASE_URL }}"{{ else }}{{ .Values.SERVER_BASE_URL | quote }}{{ end }}
-  CHAT_BASE_URL: {{ .Values.CHAT_BASE_URL | quote }}
-  BRAND_SRC: {{ .Values.BRAND_SRC | quote }}
+  CHAT_BASE_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.CHAT_BASE_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.CHAT_BASE_URL }}"{{ else }}{{ .Values.CHAT_BASE_URL | quote }}{{ end }}
   REMOTE_JS_SRC: {{ .Values.REMOTE_JS_SRC | quote }}
   APPS_URL: {{ .Values.APPS_URL | quote }}
-  CDS_BASE_URL: {{ .Values.CDS_BASE_URL | quote }}
+  CDS_BASE_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.CDS_BASE_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.CDS_BASE_URL }}"{{ else }}{{ .Values.CDS_BASE_URL | quote }}{{ end }}
+  CDS_V3_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.CDS_V3_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.CDS_V3_URL }}"{{ else }}{{ .Values.CDS_V3_URL | quote }}{{ end }}
   PROMO_BANNER_URL: {{ .Values.PROMO_BANNER_URL | quote }}
   COMMUNITY_TEMPLATES_URL: {{ .Values.COMMUNITY_TEMPLATES_URL | quote }}
   TEMPLATES_URL: {{ .Values.TEMPLATES_URL | quote }}
   TICKETING_EMAIL: {{ .Values.TICKETING_EMAIL | quote }}
+  {{if .Values.ANALYTICS_API_BASE}}ANALYTICS_API_BASE: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.ANALYTICS_API_BASE)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.ANALYTICS_API_BASE }}"{{ else }}{{ .Values.ANALYTICS_API_BASE | quote }}{{ end }}{{ end }}
+  {{if .Values.ANALYTICS_EMBED_BASE}}ANALYTICS_EMBED_BASE: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.ANALYTICS_EMBED_BASE)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.ANALYTICS_EMBED_BASE }}"{{ else }}{{ .Values.ANALYTICS_EMBED_BASE | quote }}{{ end }}{{ end }}
+  {{if .Values.CHATBOT_VERSION}}CHATBOT_VERSION: {{ .Values.CHATBOT_VERSION | quote }}{{ end }}
 
   # ----- DESIGN STUDIO ------- 
   CDS_STORAGE_PREFIX: {{ .Values.CDS_STORAGE_PREFIX | quote }}
   PHONE_NUMBER: {{ .Values.PHONE_NUMBER | quote }}
   MQTT_MANAGER_URL: {{if and .Values.EXTERNAL_MQTT_BASE_URL (hasPrefix "/" .Values.MQTT_MANAGER_URL)}}"{{ .Values.EXTERNAL_MQTT_BASE_URL }}{{ .Values.MQTT_MANAGER_URL }}"{{ else }}{{ .Values.MQTT_MANAGER_URL | quote }}{{ end }}
-
+  
+  # ----- DESIGN STUDIO V3 ------- 
+  CDS_STORAGE_PREFIX_V3: {{ .Values.CDS_STORAGE_PREFIX_V3 | quote }}
+  {{if .Values.CDS_AGENT_CHAT_URL}}CDS_AGENT_CHAT_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.CDS_AGENT_CHAT_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.CDS_AGENT_CHAT_URL }}"{{ else }}{{ .Values.CDS_AGENT_CHAT_URL | quote }}{{ end }}{{ end }}
+  
   # ----- CHAT IONIC ------- 
-  WHATSAPP_TEMPLATES_BASE_URL: {{ .Values.WHATSAPP_TEMPLATES_BASE_URL | quote }}
+  WHATSAPP_TEMPLATES_BASE_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.WHATSAPP_TEMPLATES_BASE_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.WHATSAPP_TEMPLATES_BASE_URL }}"{{ else }}{{ .Values.WHATSAPP_TEMPLATES_BASE_URL | quote }}{{ end }}
   WRITE_TO_BUTTON: {{ .Values.WRITE_TO_BUTTON | quote }}
   ARCHIVED_BUTTON: {{ .Values.ARCHIVED_BUTTON | quote }}
   SUPPORT_MODE: {{ .Values.SUPPORT_MODE | quote }}
+  CHAT_STORAGE_PREFIX: {{ .Values.CHAT_STORAGE_PREFIX | quote }}
   EMAIL_SECTION: {{ .Values.EMAIL_SECTION | quote }}
+  TICKET_SECTION: {{ .Values.TICKET_SECTION | quote }}
   WHATSAPP_TEMPLATES_SECTION: {{ .Values.WHATSAPP_TEMPLATES_SECTION | quote }}
-  FILE_UPLOAD_ACCEPT: {{ .Values.FILE_UPLOAD_ACCEPT | quote }}
 
   # ----- WIDGET ------- 
   TRANSLATIONS_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.TRANSLATIONS_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.TRANSLATIONS_URL }}"{{ else }}{{ .Values.TRANSLATIONS_URL | quote }}{{ end }}
   ENBED_JS: {{ .Values.ENBED_JS | quote }}
-  CLOSE_CHAT_IN_CONVERSATION: {{ .Values.CLOSE_CHAT_IN_CONVERSATION | quote }}
+  {{if .Values.VOICE_PROXY_WS_URL}}VOICE_PROXY_WS_URL: {{ .Values.VOICE_PROXY_WS_URL | quote }}{{ end }}
+  {{if .Values.VOICE_PROXY_API_BASE_URL}}VOICE_PROXY_API_BASE_URL: {{ .Values.VOICE_PROXY_API_BASE_URL | quote }}{{ end }}
+  {{if .Values.CLOSE_CHAT_IN_CONVERSATION}}CLOSE_CHAT_IN_CONVERSATION: {{ .Values.CLOSE_CHAT_IN_CONVERSATION | quote }}{{ end }}
 
   # ----- SERVER ------- 
+  {{if .Values.COMMUNITY_VERSION}}COMMUNITY_VERSION: {{ .Values.COMMUNITY_VERSION | quote }}{{ end }}
   WS_SERVER_PATH: {{ .Values.WS_SERVER_PATH | quote }}
   CHAT21_JWT_SECRET: {{ .Values.CHAT21_JWT_SECRET | quote }}
   CHAT21_ENABLED: {{ .Values.CHAT21_ENABLED | quote }}
   CHAT21_ADMIN_TOKEN: {{ .Values.CHAT21_ADMIN_TOKEN | quote }}
   CHAT21_URL_INTERNAL: {{if eq .Values.CHAT21_ENGINE "mqtt" }}http://{{ include "tiledesk.fullname" . }}-c21httpsrv{{ else }}{{ .Values.CHAT21_URL | quote }}{{ end }}
 
-  EMAIL_BASEURL: {{ .Values.EMAIL_BASEURL | quote }}
+  EMAIL_BASEURL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.EMAIL_BASEURL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.EMAIL_BASEURL }}"{{ else }}{{ .Values.EMAIL_BASEURL | quote }}{{ end }}
   EMAIL_ENABLED: {{ .Values.EMAIL_ENABLED | quote }}
   EMAIL_HOST: {{ .Values.EMAIL_HOST | quote }}
   EMAIL_USERNAME: {{ .Values.EMAIL_USERNAME | quote }}
@@ -58,6 +66,8 @@ data:
   EMAIL_FROM_ADDRESS: {{ .Values.EMAIL_FROM_ADDRESS | quote }}
   
   MONGODB_LOGS_URI: {{ .Values.MONGODB_LOGS_URI | quote }}
+  MONGOOSE_UNIFIED_TOPOLOGY: {{ .Values.MONGOOSE_UNIFIED_TOPOLOGY | quote }}
+  ANALYTICS_READ_PREFERENCE: {{ .Values.ANALYTICS_READ_PREFERENCE | quote }}
   RESTHOOK_ENABLED: {{ .Values.RESTHOOK_ENABLED | quote }} 
   WEBHOOK_ORIGIN: {{ .Values.WEBHOOK_ORIGIN | quote }}
   SYNC_CHAT21_GROUPS: {{ .Values.SYNC_CHAT21_GROUPS | quote }}
@@ -65,7 +75,7 @@ data:
   CACHE_ENABLED: {{ .Values.CACHE_ENABLED | quote }}
   CACHE_ENGINE: {{ .Values.CACHE_ENGINE | quote }}
   CACHE_REDIS_PORT: {{ .Values.CACHE_REDIS_PORT | quote }}
-  CACHE_REDIS_HOST: {{ include "tiledesk.fullname" . }}-redis-master
+  CACHE_REDIS_HOST: {{ include "tiledesk.dependency.fullname" (list . "redis") }}-master
 
   REQUEST_HISTORY_ENABLED: {{ .Values.REQUEST_HISTORY_ENABLED | quote }}
   ACTIVITY_HISTORY_ENABLED: {{ .Values.ACTIVITY_HISTORY_ENABLED | quote }}
@@ -74,10 +84,9 @@ data:
   ALLOW_REOPEN_CHAT: {{ .Values.ALLOW_REOPEN_CHAT | quote }}
   JOB_WORKER_ENABLED: {{ .Values.JOB_WORKER_ENABLED | quote }}
   QUEUE_ENABLED: {{ .Values.QUEUE_ENABLED | quote }}
-  CLOUDAMQP_URL: {{if .Values.CLOUDAMQP_URL}}{{ .Values.CLOUDAMQP_URL | quote }}{{ else }}amqp://{{ .Values.QUEUE_CREDENTIAL }}@{{ include "tiledesk.fullname" . }}-rabbitmq:5672?heartbeat=60{{ end }}
-  AMQP_MANAGER_URL: {{if .Values.AMQP_MANAGER_URL}}{{ .Values.AMQP_MANAGER_URL | quote }}{{ else }}amqp://{{ .Values.QUEUE_CREDENTIAL }}@{{ include "tiledesk.fullname" . }}-rabbitmq:5672?heartbeat=60{{ end }}
+  CLOUDAMQP_URL: {{if .Values.CLOUDAMQP_URL}}{{ tpl .Values.CLOUDAMQP_URL $ | quote }}{{ else }}amqp://{{ .Values.QUEUE_CREDENTIAL }}@{{ include "tiledesk.dependency.fullname" (list . "rabbitmq") }}:5672?heartbeat=60{{ end }}
+  AMQP_MANAGER_URL: {{if .Values.AMQP_MANAGER_URL}}{{ tpl .Values.AMQP_MANAGER_URL $ | quote }}{{ else }}amqp://{{ .Values.QUEUE_CREDENTIAL }}@{{ include "tiledesk.dependency.fullname" (list . "rabbitmq") }}:5672?heartbeat=60{{ end }}
   JOB_TOPIC_EXCHANGE: {{ .Values.JOB_TOPIC_EXCHANGE | quote }}
-  {{if .Values.JOB_TOPIC_EXCHANGE_TRAIN}}JOB_TOPIC_EXCHANGE_TRAIN: {{ .Values.JOB_TOPIC_EXCHANGE_TRAIN | quote }}{{ end }}
   # CACHE_REDIS_PASSWORD: {{ .Values.CACHE_REDIS_PASSWORD | quote }}
   GLOBAL_SECRET: {{ .Values.GLOBAL_SECRET | quote }}
 
@@ -89,10 +98,10 @@ data:
   META_GRAPH_URL: {{ .Values.META_GRAPH_URL | quote }}
   FB_APP_ID: {{ .Values.FB_APP_ID | quote }}
   FB_APP_SECRET: {{ .Values.FB_APP_SECRET | quote }}
+  CONFIGURATION_ID: {{ .Values.CONFIGURATION_ID | quote }}
   MESSENGER_VERIFY_TOKEN: {{ .Values.MESSENGER_VERIFY_TOKEN | quote }}
   WHATSAPP_LOG: {{ .Values.WHATSAPP_LOG | quote }}
   MESSENGER_LOG: {{ .Values.MESSENGER_LOG | quote }}
-  # TILEBOT_LOG: {{ .Values.TILEBOT_LOG | quote }}
   WRITE_LOG_TO_MONGODB: {{ .Values.WRITE_LOG_TO_MONGODB | quote }}
   LOG_MONGODB_LEVEL: {{ .Values.LOG_MONGODB_LEVEL | quote }}
   # BOT_DIALOGFLOW_ENDPOINT: {{ .Values.BOT_DIALOGFLOW_ENDPOINT | quote }}
@@ -104,12 +113,7 @@ data:
   DISABLE_SEND_OFFLINE_EMAIL: {{ .Values.DISABLE_SEND_OFFLINE_EMAIL | quote }}
   # BOT_RASA_ENDPOINT: {{ .Values.BOT_RASA_ENDPOINT | quote }}
   OPENAI_ENDPOINT: {{ .Values.OPENAI_ENDPOINT | quote }}
-  KB_ENDPOINT: {{ .Values.KB_ENDPOINT | quote }}
-  KB_ENDPOINT_QA: {{if .Values.KB_ENDPOINT_QA}}{{ .Values.KB_ENDPOINT_QA | quote }}{{ else }}http://{{ include "tiledesk.fullname" . }}-backendllm-qa/api{{ end }}
-  KB_ENDPOINT_TRAIN: {{if .Values.KB_ENDPOINT_TRAIN}}{{ .Values.KB_ENDPOINT_TRAIN | quote }}{{ else }}http://{{ include "tiledesk.fullname" . }}-backendllm-train/api{{ end }}
-  AI_ENDPOINT: {{if .Values.AI_ENDPOINT}}{{ .Values.AI_ENDPOINT | quote }}{{ else }}http://{{ include "tiledesk.fullname" . }}-backendllm-qa/api{{ end }}
   GPTKEY: {{ .Values.GPTKEY | quote }}
-  FLOW_LOGS_ENABLED: {{ .Values.FLOW_LOGS_ENABLED | quote }}
   TELEGRAM_API_URL: {{ .Values.TELEGRAM_API_URL | quote }}
   TELEGRAM_FILE_URL: {{ .Values.TELEGRAM_FILE_URL | quote }}
   TELEGRAM_LOG: {{ .Values.TELEGRAM_LOG | quote }}
@@ -124,71 +128,60 @@ data:
   MAX_UPLOAD_FILE_SIZE: {{ .Values.MAX_UPLOAD_FILE_SIZE | quote }}
   {{if .Values.CHAT_FILES_ALLOW_LIST}}CHAT_FILES_ALLOW_LIST: {{ .Values.CHAT_FILES_ALLOW_LIST | quote }}{{ end }}
   {{if .Values.ASSETS_FILES_ALLOW_LIST}}ASSETS_FILES_ALLOW_LIST: {{ .Values.ASSETS_FILES_ALLOW_LIST | quote }}{{ end }}
-  JWT_SECRET_KEY_LLM: {{ .Values.JWT_SECRET_KEY_LLM | quote}}
-  {{if .Values.REQUEST_RETENTION_ENABLED}}REQUEST_RETENTION_ENABLED: {{ .Values.REQUEST_RETENTION_ENABLED | quote }}{{ end }}
-  {{if .Values.DEFAULT_RETENTION_DAYS}}DEFAULT_RETENTION_DAYS: {{ .Values.DEFAULT_RETENTION_DAYS | quote }}{{ end }}
-  {{if .Values.FLOW_ATTRIBUTES_TTL}}FLOW_ATTRIBUTES_TTL: {{ .Values.FLOW_ATTRIBUTES_TTL | quote }}{{ end }}
+  {{if .Values.MAX_BULK_ROWS}}MAX_BULK_ROWS: {{ .Values.MAX_BULK_ROWS | quote }}{{ end }}
   
-  #VOICE CHANNEL
-  VOICE_LOG: {{ .Values.VOICE_LOG | quote }}
-  {{if .Values.VOICE_SECRET}}VOICE_SECRET: {{ .Values.VOICE_SECRET | quote }}{{ end }}
-  {{if .Values.VOICE_ENABLED}}VOICE_ENABLED: {{ .Values.VOICE_ENABLED | quote }}{{ end }}
-  {{if .Values.BASE_POOLING_DELAY}}BASE_POOLING_DELAY: {{ .Values.BASE_POOLING_DELAY | quote }}{{ end }}
-  {{if .Values.MAX_POLLING_TIME}}MAX_POLLING_TIME: {{ .Values.MAX_POLLING_TIME | quote }}{{ end }}
-  {{if .Values.BATCH_WINDOW_MS}}BATCH_WINDOW_MS: {{ .Values.BATCH_WINDOW_MS | quote }}{{ end }}
-  
-  #SMS CHANNEL
-  SMS_LOG: {{ .Values.SMS_LOG | quote }}
   #MULTI-WORKER
   {{if .Values.CONVERSATION_TAGS_TASK_PREFETCH}}CONVERSATION_TAGS_TASK_PREFETCH: {{ .Values.CONVERSATION_TAGS_TASK_PREFETCH | quote }}{{ end }}
   MULTI_WORKER_DEBUG: {{ .Values.MULTI_WORKER_DEBUG | quote }}
 
-  # ----- BACKEND-LLM -----
-  {{if .Values.PINECONE_API_KEY}}PINECONE_API_KEY: {{ .Values.PINECONE_API_KEY | quote }}{{ end }}
-  {{if .Values.PINECONE_INDEX}}PINECONE_INDEX: {{ .Values.PINECONE_INDEX | quote }}{{ end }}
-  {{if .Values.PINECONE_TYPE}}PINECONE_TYPE: {{ .Values.PINECONE_TYPE | quote }}{{ end }}
-  {{if .Values.PINECONE_RERANKING}}PINECONE_RERANKING: {{ .Values.PINECONE_RERANKING | quote }}{{ end }}
-  {{if .Values.LOG_LEVEL_LLM}}LOG_LEVEL_LLM: {{ .Values.LOG_LEVEL_LLM | quote }}{{ end }}
-  {{if .Values.KB_ENDPOINT_DEV}}KB_ENDPOINT_DEV: {{ .Values.KB_ENDPOINT_DEV | quote }}{{ end }}
-
+  #CHATBOT
+  TILEBOT_ENDPOINT: {{if .Values.TILEBOT_ENDPOINT}}{{ .Values.TILEBOT_ENDPOINT | quote }}{{ else }}"http://{{ include "tiledesk.fullname" . }}-chatbot"{{ end }}
+  API_ENDPOINT: {{if .Values.API_ENDPOINT}}{{ .Values.API_ENDPOINT | quote }}{{else}}"http://{{ include "tiledesk.fullname" . }}-server"{{ end }}
+  CHATBOT_MAX_STEPS: {{ .Values.CHATBOT_MAX_STEPS | quote }}
+  CHATBOT_MAX_EXECUTION_TIME: {{ .Values.CHATBOT_MAX_EXECUTION_TIME | quote }}
+  CHATBOT_LOG_LEVEL: {{if .Values.CHATBOT_LOG_LEVEL}}{{ .Values.CHATBOT_LOG_LEVEL | quote }}{{ else }}{{.Values.LOG_LEVEL | quote }}{{ end }}
+  FLOW_LOGS_ENABLED: {{ .Values.FLOW_LOGS_ENABLED | quote }}
+  
   # ----- CHAT21 SERVER -------
-  APP_ID: {{ .Values.APP_ID | quote }}
   WEBHOOK_ENDPOINTS: http://{{ include "tiledesk.fullname" . }}-server/chat21/requests,http://{{ include "tiledesk.fullname" . }}-c21httpsrv/api/tilechat/push/webhook/endpoint/WHFyAhecCMkYsvldLFWbSrJt7lAZFAmrp7O5QVMvGQsLVn9SkfT
   WEBHOOK_ENABLED: {{ .Values.WEBHOOK_ENABLED | quote }}
   WEBHOOK_EVENTS: {{ .Values.WEBHOOK_EVENTS | quote }}
-  CHAT21_MONGODB_URI: {{if .Values.CHAT21_MONGODB_URI}}{{ .Values.CHAT21_MONGODB_URI | quote }}{{ else }}mongodb://{{ include "tiledesk.fullname" . }}-mongodb/chat21{{ end }}
-  CHAT21_SRV_RABBITMQ_URI: {{if .Values.CHAT21_SRV_RABBITMQ_URI}}{{ .Values.CHAT21_SRV_RABBITMQ_URI | quote }}{{ else }}amqp://{{ .Values.CHAT21_SRV_RABBITMQ_CREDENTIAL }}@{{ include "tiledesk.fullname" . }}-rabbitmq:5672?heartbeat=60{{ end }}
+  WEBHOOK_MODE: {{ .Values.WEBHOOK_MODE | quote }}
+  CHAT21_MONGODB_URI: {{if .Values.CHAT21_MONGODB_URI}}{{ .Values.CHAT21_MONGODB_URI | quote }}{{ else }}mongodb://{{ include "tiledesk.dependency.fullname" (list . "mongodb") }}/chat21{{ end }}
+  CHAT21_SRV_RABBITMQ_URI: {{if .Values.CHAT21_SRV_RABBITMQ_URI}}{{ .Values.CHAT21_SRV_RABBITMQ_URI | quote }}{{ else }}amqp://{{ .Values.CHAT21_SRV_RABBITMQ_CREDENTIAL }}@{{ include "tiledesk.dependency.fullname" (list . "rabbitmq") }}:5672?heartbeat=60{{ end }}
+  PRESENCE_ENABLED: {{ .Values.PRESENCE_ENABLED | quote }}
   CHAT21OBSERVER_CACHE_ENABLED:  {{ .Values.CHAT21OBSERVER_CACHE_ENABLED | quote }}
 
-  
   # ----- CHAT21HTTP SERVER -------
-  JWT_KEY: {{ .Values.JWT_KEY | quote }}
-  CHAT21_HTTPSRV_RABBITMQ_URI: {{if .Values.CHAT21_HTTPSRV_RABBITMQ_URI}}{{ .Values.CHAT21_HTTPSRV_RABBITMQ_URI | quote }}{{ else }}amqp://{{ .Values.CHAT21_HTTPSRV_RABBITMQ_CREDENTIAL }}@{{ include "tiledesk.fullname" . }}-rabbitmq:5672?heartbeat=60{{ end }}
+  CHAT21_HTTPSRV_RABBITMQ_URI: {{if .Values.CHAT21_HTTPSRV_RABBITMQ_URI}}{{ .Values.CHAT21_HTTPSRV_RABBITMQ_URI | quote }}{{ else }}amqp://{{ .Values.CHAT21_HTTPSRV_RABBITMQ_CREDENTIAL }}@{{ include "tiledesk.dependency.fullname" (list . "rabbitmq") }}:5672?heartbeat=60{{ end }}
   PUSH_ENABLED: {{ .Values.PUSH_ENABLED | quote }}
   PUSH_WH_WEBHOOK_TOKEN: {{ .Values.PUSH_WH_WEBHOOK_TOKEN | quote }}
   PUSH_WH_NOTIFY_URL: {{ .Values.PUSH_WH_NOTIFY_URL | quote }}
   PUSH_WH_CHAT21_API_ADMIN_TOKEN: {{ .Values.PUSH_WH_CHAT21_API_ADMIN_TOKEN | quote }}
   WEB_CLICK_ACTION: {{ .Values.WEB_CLICK_ACTION | quote }}
   MOBILE_CLICK_ACTION: {{ .Values.MOBILE_CLICK_ACTION | quote }}
-  CONTACTS_LOOKUP_ENDPOINT: http://{{ include "tiledesk.fullname" . }}-server/users_util
+  CONTACTS_LOOKUP_ENDPOINT: {{if .Values.API_ENDPOINT}}"{{ .Values.API_ENDPOINT }}/users_util"{{else}}"http://{{ include "tiledesk.fullname" . }}-server/users_util"{{ end }}
   CHAT21HTTP_CACHE_ENABLED: {{ .Values.CHAT21HTTP_CACHE_ENABLED | quote }}
- 
 
   # ----- COMMON -------
   FEATURES_TOKEN: {{ .Values.FEATURES_TOKEN | quote }}
+  APP_ID: {{ .Values.APP_ID | quote }}
   WIDGET_LOCATION: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.WIDGET_LOCATION)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.WIDGET_LOCATION }}"{{ else }}{{ .Values.WIDGET_LOCATION | quote }}{{ end }}
+  SERVER_BASE_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.SERVER_BASE_URL)}}"{{ .Values.EXTERNAL_BASE_URL }}{{ .Values.SERVER_BASE_URL }}"{{else if not (hasPrefix "/" .Values.SERVER_BASE_URL) }}{{ .Values.SERVER_BASE_URL  | quote }}{{ else }}"http://{{ include "tiledesk.fullname" . }}-server/"{{ end }}
   WS_URL_RELATIVE: {{ .Values.WS_URL_RELATIVE | quote }}
   CHAT21_ENGINE: {{ .Values.CHAT21_ENGINE | quote }}
   UPLOAD_ENGINE: {{ .Values.UPLOAD_ENGINE | quote }}
   PUSH_ENGINE: {{ .Values.PUSH_ENGINE | quote }}
+  FILE_UPLOAD_ACCEPT: {{ .Values.FILE_UPLOAD_ACCEPT | quote }}
 
   LOG_LEVEL: {{ .Values.LOG_LEVEL | quote }}
+  SMS_LOG: {{ .Values.SMS_LOG | quote }}
   MONGOOSE_DEBUG: {{ .Values.MONGOOSE_DEBUG | quote }}
   WORKER_LOG_LEVEL: {{ .Values.WORKER_LOG_LEVEL | quote }}
   AI_MODELS: {{ .Values.AI_MODELS | quote }}
+  BRAND_SRC: {{ .Values.BRAND_SRC | quote }}
 
   AUTH_PERSISTENCE: {{ .Values.AUTH_PERSISTENCE | quote }}
-  CHAT_STORAGE_PREFIX: {{ .Values.CHAT_STORAGE_PREFIX | quote }}
   
   FIREBASE_TENANT: {{ .Values.FIREBASE_TENANT | quote }}
   FIREBASE_APIKEY: {{ .Values.FIREBASE_APIKEY | quote }}
@@ -211,7 +204,6 @@ data:
   API_BASEIMAGE_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.API_BASEIMAGE_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.API_BASEIMAGE_URL }}"{{ else }}{{ .Values.API_BASEIMAGE_URL | quote }}{{ end }}
   API_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.API_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.API_URL }}"{{ else }}{{ .Values.API_URL | quote }}{{ end }}
   BASE_FILE_URL: {{if and .Values.EXTERNAL_BASE_URL (hasPrefix "/" .Values.BASE_FILE_URL)}}"{{ .Values.EXTERNAL_BASE_URL  }}{{ .Values.BASE_FILE_URL }}"{{ else }}{{ .Values.BASE_FILE_URL | quote }}{{ end }}
-  API_ENDPOINT: {{if .Values.API_ENDPOINT}}{{ .Values.API_ENDPOINT | quote }}{{else}}http://{{ include "tiledesk.fullname" . }}-server{{ end }}
   BASE_URL: {{ if .Values.EXTERNAL_BASE_URL }}
               {{- if hasSuffix "/" .Values.EXTERNAL_BASE_URL }}
                 "{{ trimSuffix "/" .Values.EXTERNAL_BASE_URL }}"
@@ -222,9 +214,7 @@ data:
               "{{ .Values.BASE_URL }}"
             {{- end }}
 
-  MONGODB_URI: {{if .Values.MONGODB_URI}}{{ .Values.MONGODB_URI | quote }}{{ else }}mongodb://{{ include "tiledesk.fullname" . }}-mongodb/tiledesk{{ end }}
-  MONGOOSE_UNIFIED_TOPOLOGY: {{ .Values.MONGOOSE_UNIFIED_TOPOLOGY | quote }}
-  PRESENCE_ENABLED: {{ .Values.PRESENCE_ENABLED | quote }}
+  MONGODB_URI: {{if .Values.MONGODB_URI}}{{ .Values.MONGODB_URI | quote }}{{ else }}"mongodb://{{ include "tiledesk.dependency.fullname" (list . "mongodb") }}/tiledesk"{{ end }}
 
   PAYMENT_STRIPE_APIKEY: {{ .Values.PAYMENT_STRIPE_APIKEY | quote }}
   PAYMENT_STRIPE_SECRET: {{ .Values.PAYMENT_STRIPE_SECRET | quote }}
@@ -233,6 +223,7 @@ data:
   QUEUE_EXCHANGE_TOPIC:  {{ .Values.QUEUE_EXCHANGE_TOPIC | quote }}
   QUEUE_NAME:  {{ .Values.QUEUE_NAME | quote }}
   
+  FLOW_BUILDER_TOOLS_URL: {{ .Values.FLOW_BUILDER_TOOLS_URL | default "" | quote }}
 
 
   GOOGLE_SIGNIN_ENABLED: {{ .Values.GOOGLE_SIGNIN_ENABLED | quote }}
@@ -241,8 +232,30 @@ data:
   GOOGLE_CALLBACK_URL: {{ .Values.GOOGLE_CALLBACK_URL | quote }}
 
   
-  CLOSE_BOT_UNRESPONSIVE_REQUESTS_ENABLE: {{ .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_ENABLE | quote }}
+  {{if .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_ENABLE}}CLOSE_BOT_UNRESPONSIVE_REQUESTS_ENABLE: {{ .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_ENABLE | quote }}{{ end }}
+  {{if .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT}}CLOSE_BOT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT: {{ .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT | quote }}{{ end }}
+  {{if .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT}}CLOSE_BOT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT: {{ .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT | quote }}{{ end }}
+  {{if .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION}}CLOSE_BOT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION: {{ .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION | quote }}{{ end }}
+  {{if .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_DELAY}}CLOSE_BOT_UNRESPONSIVE_REQUESTS_DELAY: {{ .Values.CLOSE_BOT_UNRESPONSIVE_REQUESTS_DELAY | quote }}{{ end }}
+  {{if .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_ENABLE}}CLOSE_AGENT_UNRESPONSIVE_REQUESTS_ENABLE: {{ .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_ENABLE | quote }}{{ end }}
+  {{if .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT}}CLOSE_AGENT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT: {{ .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT | quote }}{{ end }}
+  {{if .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION}}CLOSE_AGENT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION: {{ .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION | quote }}{{ end }}
+  {{if .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_FILTER_ONLY_PROJECT}}CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_FILTER_ONLY_PROJECT: {{ .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_FILTER_ONLY_PROJECT | quote }}{{ end }}
+  {{if .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_DELAY}}CLOSE_AGENT_UNRESPONSIVE_REQUESTS_DELAY: {{ .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_DELAY | quote }}{{ end }}
+  {{if .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT}}CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT: {{ .Values.CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT | quote }}{{ end }}
+  
   ENABLE_REDIS_SESSION: {{ .Values.ENABLE_REDIS_SESSION | quote }}
   DISABLE_SESSION_STRATEGY: {{ .Values.DISABLE_SESSION_STRATEGY | quote }}
 
-  {{if .Values.TILEBOT_ENDPOINT}}TILEBOT_ENDPOINT: {{ .Values.TILEBOT_ENDPOINT | quote }}{{ end }}
+  {{if .Values.ANALYTICS_INGEST_URL}}ANALYTICS_INGEST_URL: {{ .Values.ANALYTICS_INGEST_URL | quote }}{{ end }}
+
+  # -- DOCSPARSE -------
+  {{if .Values.DOCSPARSE_BASEURL}}DOCSPARSE_BASEURL: {{ .Values.DOCSPARSE_BASEURL | quote }}{{ end }}
+
+  # -- SMTP SERVER ------
+  {{if .Values.EMAIL_DOMAIN}}EMAIL_DOMAIN: {{ .Values.EMAIL_DOMAIN | quote }}{{ end }}
+  {{if .Values.EMAIL_HOSTNAME}}EMAIL_HOSTNAME: {{ .Values.EMAIL_HOSTNAME | quote }}{{ end }}
+  {{if .Values.EMAIL_BANNER}}EMAIL_BANNER: {{ .Values.EMAIL_BANNER | quote }}{{ end }}
+  {{if .Values.EMAIL_SIZE}}EMAIL_SIZE: {{ .Values.EMAIL_SIZE | quote }}{{ end }}
+  {{if .Values.SKIP_LAST_NUMBER_OF_LINES}}SKIP_LAST_NUMBER_OF_LINES: {{ .Values.SKIP_LAST_NUMBER_OF_LINES | quote }}{{ end }}
+  {{if .Values.SMTP_LOG_LEVEL}}SMTP_LOG_LEVEL: {{ .Values.SMTP_LOG_LEVEL | quote }}{{ end }}

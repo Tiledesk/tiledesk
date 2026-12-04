@@ -1,0 +1,17 @@
+{{- if .Values.chatbot.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-chatbot
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: chatbot
+spec:
+  type: {{ .Values.chatbot.service.type }}
+  ports:
+    - port: {{ .Values.chatbot.service.port }}
+      targetPort: chatbot-http
+      protocol: TCP
+      name: chatbot-http
+  selector: {{ include "tiledesk.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: chatbot
+{{- end -}}

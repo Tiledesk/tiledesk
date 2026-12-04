@@ -1,0 +1,169 @@
+{{- if .Values.backendllm_qa.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-backendllm-qa
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backendllm-qa
+spec:
+{{- if not (dig "autoscaling" "enabled" false .Values.backendllm_qa) }}
+  replicas: {{ .Values.backendllm_qa.replicas | default .Values.replicaCount }}
+{{- end }}
+  selector:
+    matchLabels: {{ include "tiledesk.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: backendllm-qa
+  template:
+    metadata:
+    {{- with .Values.podAnnotations }}
+      annotations:       
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+      labels: {{ include "tiledesk.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: backendllm-qa
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "tiledesk.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.backendllm_qa.image.repository }}:{{ .Values.backendllm_qa.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.backendllm_qa.image.pullPolicy }} 
+          env:                                             
+            - name: PINECONE_API_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_API_KEY  
+                  optional: true
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: LLM_REDIS_URL
+            - name: TILELLM_ROLE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: TILELLM_ROLE_QA
+            - name: TIMEOUT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: TILELLM_TIMEOUT
+            - name: WORKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: WORKERS     
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: LOG_LEVEL_LLM
+            - name: ENABLE_TASKIQ
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_TASKIQ
+                  optional: true
+            - name: ENABLE_GRAPHRAG
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_GRAPHRAG
+                  optional: true
+            - name: ENABLE_GRAPHRAG_FALKOR
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_GRAPHRAG_FALKOR
+                  optional: true
+            - name: ENABLE_PDF_OCR
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_PDF_OCR
+                  optional: true
+            - name: ENABLE_CONVERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_CONVERSION
+                  optional: true
+            - name: ENABLE_TOOLS_REGISTRY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_TOOLS_REGISTRY
+                  optional: true
+            - name: ENABLE_API_V2
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_API_V2
+                  optional: true
+
+            ######   WORKER: start  ######
+            - name: MONGODB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: MONGODB_URI
+            - name: JOB_TOPIC_EXCHANGE_TRAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: JOB_TOPIC_EXCHANGE_TRAIN
+            - name: AMQP_MANAGER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: AMQP_MANAGER_URL
+            - name: GPTKEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: GPTKEY
+            - name: ANALYTICS_INGEST_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: ANALYTICS_INGEST_URL
+                  optional: true
+            ######   WORKER: end  ######              
+          ports:
+            - name: qa-llm-http-1
+              containerPort: 8000
+              protocol: TCP
+            - name: qa-llm-http-2
+              containerPort: 3009
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: qa-llm-http-1
+          readinessProbe:
+            httpGet:
+              path: /
+              port: qa-llm-http-1
+          resources:
+            {{- toYaml .Values.backendllm_qa.resources | nindent 12 }}
+      {{- with (.Values.backendllm_qa.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.backendllm_qa.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.backendllm_qa.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end -}}

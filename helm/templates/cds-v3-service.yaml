@@ -1,0 +1,17 @@
+{{- if .Values.cds_v3.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-cds-v3
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: design-studio-v3
+spec:
+  type: {{ .Values.cds_v3.service.type }}
+  ports:
+    - port: {{ .Values.cds_v3.service.port }}
+      targetPort: cds-http
+      protocol: TCP
+      name: cds-http
+  selector: {{ include "tiledesk.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: design-studio-v3
+{{- end -}}

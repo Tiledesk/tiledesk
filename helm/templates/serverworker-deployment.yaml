@@ -34,7 +34,6 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.serverworker.image.repository }}:{{ .Values.serverworker.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.serverworker.image.pullPolicy }}
-          command: ["node", "jobs.js"]
           env:   
             - name: WS_SERVER_PATH
               valueFrom:
@@ -238,6 +237,11 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: MONGODB_LOGS_URI
+            - name: ANALYTICS_READ_PREFERENCE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: ANALYTICS_READ_PREFERENCE
             - name: RESTHOOK_ENABLED
               valueFrom:
                 configMapKeyRef:
@@ -445,11 +449,6 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: API_URL
-            - name: API_ENDPOINT
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ include "tiledesk.fullname" . }}-config
-                  key: API_ENDPOINT
             - name: DISABLE_SEND_OFFLINE_EMAIL
               valueFrom:
                 configMapKeyRef:
@@ -510,6 +509,67 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_ENABLE
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+                  optional: true
+            - name: CLOSE_BOT_UNRESPONSIVE_REQUESTS_DELAY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_BOT_UNRESPONSIVE_REQUESTS_DELAY
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_ENABLE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_ENABLE
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_AFTER_TIMEOUT
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_CRON_EXPRESSION
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_FILTER_ONLY_PROJECT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_FILTER_ONLY_PROJECT
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_DELAY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_DELAY
+                  optional: true
+            - name: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOSE_AGENT_UNRESPONSIVE_REQUESTS_QUERY_LIMIT
+                  optional: true
             - name: ENABLE_REDIS_SESSION
               valueFrom:
                 configMapKeyRef:
@@ -547,16 +607,29 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: MULTI_WORKER_DEBUG
-            # - name: TILEBOT_ENDPOINT
-            #   valueFrom:
-            #     configMapKeyRef:
-            #       name: {{ include "tiledesk.fullname" . }}-config
-            #       key: TILEBOT_ENDPOINT                
+            - name: TILEBOT_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: TILEBOT_ENDPOINT                
             # - name: BOT_RASA_ENDPOINT
             #   valueFrom:
             #     configMapKeyRef:
             #       name: {{ include "tiledesk.fullname" . }}-config
             #       key: BOT_RASA_ENDPOINT
+            {{- if .Values.executionsAddon }}
+            {{- if .Values.executionsAddon.server }}
+            {{- if .Values.executionsAddon.server.amqp }}
+            # Execution traceability add-on: conversations this worker closes (the scheduler's unresponsive-bot
+            # close) end their executions. The worker publishes only (no audit consumer). Not rendered while off.
+            - name: EXECUTIONS_AMQP_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOUDAMQP_URL
+            {{- end }}
+            {{- end }}
+            {{- end }}
           livenessProbe:
             exec:
               command:

@@ -55,6 +55,16 @@ spec:
                 configMapKeyRef:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: WEBHOOK_EVENTS
+            - name: WEBHOOK_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: WEBHOOK_MODE
+            - name: WEBHOOK_QUEUE_RABBITMQ_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOUDAMQP_URL
             - name: MONGODB_URI
               valueFrom:
                 configMapKeyRef:

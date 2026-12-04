@@ -2,6 +2,8 @@
 
 [Tiledesk](https://www.tiledesk.com/) is an open source live chat platform.
 
+I moduli a pagamento (per esempio Queues) non sono nel chart di default. Si aggiungono come subchart, rileggono la ConfigMap di questa installazione e per le immagini private serve il secret `tiledesk-enterprise-image-secret`. La guida è in [README-MODULI-PRIVATI.md](./README-MODULI-PRIVATI.md).
+
 ## Introduction
 
 This chart bootstraps a Tiledesk deployment on a [Kubernetes](http://kubernetes.io) cluster using the [Helm](https://helm.sh) package manager.
@@ -14,36 +16,33 @@ This chart bootstraps a Tiledesk deployment on a [Kubernetes](http://kubernetes.
 
 
 ## Cluster Requirements
-To install the Tiledesk chart, you need an existing Kubernetes cluster.
-The requirements of the single pods can vary dependent on the model size and the number of users. We recommend providing at least the following resources:
 
+To install the Tiledesk chart, you need an existing Kubernetes cluster. The figures below are the `resources.requests` set in `values.yaml` for the base chart: the CPU and memory Kubernetes reserves for one replica. Dashboard, design studio, Ionic and the web widget ship with an empty `resources` block, so they have no reserved minimum.
 
-| Deployment                     | CPU | Memory |
-|--------------------------------|-----|--------|
-| tiledesk-server                | 1   | 1GB    |
-| tiledesk-dashboard             | 0,2 | 200MB  |
-| tiledesk-cds                   | 0,2 | 200MB  |
-| chat21-server                  | 0,5 | 512MB  |
-| chat21-http-server             | 0,2 | 200MB  |
-| chat21-web-widget              | 0,2 | 200MB  |
-| chat21-ionic                   | 0,2 | 200MB  |
-| rabbitmq                       | 0,5 | 1GB    |
-| redis                          | 0,5 | 8GB    |
-| mongodb                        | 0,5 | 4GB    |
+| Component | Values key | In the base chart | CPU request | Memory request |
+| --- | --- | --- | --- | --- |
+| server | `server` | yes | 1 | 1Gi |
+| server worker | `serverworker` | yes | 0.1 | 256Mi |
+| chatbot | `chatbot` | off by default (`chatbot.enabled: false`) | 0.2 | 128Mi |
+| dashboard | `dashboard` | yes | — | — |
+| design studio | `cds` | yes | — | — |
+| design studio v3 | `cds_v3` | yes | 0.1 | 16Mi |
+| chat (Ionic) | `ionic` | yes | — | — |
+| web widget | `webwidget` | yes | — | — |
+| chat21 HTTP server | `c21httpsrv` | yes | 0.5 | 256Mi |
+| chat21 server | `c21srv` | yes | 0.5 | 128Mi |
+| backend LLM, train | `backendllm_train` | yes | 1 | 4Gi |
+| backend LLM, qa | `backendllm_qa` | yes | 0.5 | 2Gi |
+| MongoDB | `mongodb` | yes | 0.25 | 512Mi |
+| RabbitMQ | `rabbitmq` | yes | 1 | 4Gi |
+| Redis | `redis.master` | yes | 0.1 | 4Gi |
+| Qdrant | `qdrant` | yes | 1 | 512Mi |
 
-We recommend a size at least 30 GiB for the database volume claim.
+The components that declare a request reserve about 6 CPU and 16.6Gi of memory for one replica each, chatbot excluded. Backend LLM train, RabbitMQ and Redis account for most of the memory.
 
-Recommented size for your production environment could be the follow:
-| Storage                        | Volume |
-|--------------------------------|--------|
-| rabbitmq                       | 8GB    |
-| redis                          | 8GB    | 
-| mongodb                        | 100GB  |
+The chart requests an 8Gi volume for MongoDB and a 10Gi volume for Qdrant. A production database needs a larger MongoDB volume.
 
-
-
-
-N1-standard-1 type is the minimum cluster type if you choose GKE.
+Paid modules such as Queues are not part of this list. See [README-MODULI-PRIVATI.md](./README-MODULI-PRIVATI.md).
 
 ## Adding repo
 
@@ -113,15 +112,34 @@ The default Tiledesk Ingress is configured whitout the hostname, so the rule app
 | CACHE_ENABLED           | Enable the redis cache module                                     | true                                                                         |
 | SUPER_PASSWORD          | Specify the Super Admin password                                  | superadmin                                                                   |
 | CLOUDAMQP_URL           | The Rabbit MQ connection string                                   | amqp://{{QUEUE_CREDENTIAL}}@{{tiledesk.fullname}}-rabbitmq:5672?heartbeat=60 |
-| server.resources        | Tiledesk Server pods' resource requests and limits                | {}                                                                           |
-| dashboard.resources     | Tiledesk Dashboard pods' resource requests and limits             | {}                                                                           |
-| ionic.resources         | Web Chat pods' resource requests and limits                       | {}                                                                           |
-| webwidget.resources     | Widget pods' resource requests and limits                         | {}                                                                           |
-| c21httpsrv.resources    | Chat21 Messaging HTTP endpoint pods' resource requests and limits | {}                                                                           |
-| c21srv.resources        | Chat21 Messaging engine pods' resource requests and limits        | {}                                                                           |
+| server.enabled          | Deploy the Tiledesk API                                              | true                                                                         |
+| server.resources.requests | CPU and memory reserved for the API                              | cpu: 1, memory: 1Gi                                                          |
+| serverworker.enabled    | Deploy the Tiledesk server worker                                 | true                                                                         |
+| serverworker.resources.requests | CPU and memory reserved for the server worker              | cpu: 0.1, memory: 256Mi                                                      |
+| chatbot.enabled         | Deploy the flow engine. Off in the base chart                     | false                                                                        |
+| chatbot.resources.requests | CPU and memory reserved when the chatbot is enabled            | cpu: 0.2, memory: 128Mi                                                      |
+| dashboard.resources     | Dashboard pod resources. Empty: no request is set                 | {}                                                                           |
+| cds.enabled             | Deploy design studio                                               | true                                                                         |
+| cds.resources           | Design studio pod resources. Empty: no request is set             | {}                                                                           |
+| cds_v3.enabled          | Deploy design studio v3                                            | true                                                                         |
+| cds_v3.resources.requests | CPU and memory reserved for design studio v3                    | cpu: 0.1, memory: 16Mi                                                       |
+| ionic.resources         | Ionic chat pod resources. Empty: no request is set                | {}                                                                           |
+| webwidget.resources     | Web widget pod resources. Empty: no request is set                | {}                                                                           |
+| c21httpsrv.resources.requests | CPU and memory reserved for the Chat21 HTTP server          | cpu: 0.5, memory: 256Mi                                                      |
+| c21srv.resources.requests | CPU and memory reserved for the Chat21 server                    | cpu: 0.5, memory: 128Mi                                                      |
+| backendllm_train.enabled | Deploy the knowledge-base training workload                      | true                                                                         |
+| backendllm_train.resources.requests | CPU and memory reserved for LLM train               | cpu: 1, memory: 4Gi                                                          |
+| backendllm_qa.enabled   | Deploy the knowledge-base query workload                          | true                                                                         |
+| backendllm_qa.resources.requests | CPU and memory reserved for LLM qa                        | cpu: 0.5, memory: 2Gi                                                        |
+| mongodb.resources.requests | CPU and memory reserved for the MongoDB subchart               | cpu: 0.25, memory: 512Mi                                                     |
+| rabbitmq.enabled        | Deploy the RabbitMQ subchart                                      | true                                                                         |
+| rabbitmq.resources.requests | CPU and memory reserved for RabbitMQ                          | cpu: 1, memory: 4Gi                                                          |
+| redis.master.resources.requests | CPU and memory reserved for Redis                          | cpu: 0.1, memory: 4Gi                                                        |
+| qdrant.enabled          | Deploy the Qdrant subchart                                        | true                                                                         |
+| qdrant.resources.requests | CPU and memory reserved for Qdrant                              | cpu: 1, memory: 512Mi                                                        |
 | ingress.enabled         | Set to true to enable ingress record generation                   | true                                                                         |
 | server.image.repository | Tiledesk server image repository                                  | tiledesk/tiledesk-server                                                     |
-| server.image.repository | Tiledesk server image tag                                         | <LAST STABLE>                                                                |
+| server.image.tag        | Tiledesk server image tag                                         | 3.5.9                                                                        |
 
 # Other configurations (Optional)
 
@@ -211,6 +229,11 @@ git repo clone tdchatserver
 ```console
 helm upgrade --recreate-pods my-tiledesk tiledesk/tiledesk
 ```
+## Access to RabbitMQ console
+
+user: admin
+password: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJhOWI5ZTY1OS03NTMwLTQ5MGEtYTE4Ni02NjFiNmU0ZmMyOTciLCJzdWIiOiJhZG1pbiIsInNjb3BlIjpbInJhYmJpdG1xLnJlYWQ6Ki8qLyoiLCJyYWJiaXRtcS53cml0ZToqLyovKiIsInJhYmJpdG1xLnRhZzphZG1pbmlzdHJhdG9yIiwicmFiYml0bXEuY29uZmlndXJlOiovKi8qIl0sImNsaWVudF9pZCI6ImFkbWluIiwiY2lkIjoiYWRtaW4iLCJhenAiOiJhZG1pbiIsInVzZXJfaWQiOiJhZG1pbiIsImFwcF9pZCI6InRpbGVjaGF0IiwiaWF0IjoxNzQ3MTQ5MTQyLCJleHAiOjIwNTgxODkxNDIsImF1ZCI6WyJyYWJiaXRtcSIsImFkbWluIl0sImtpZCI6InRpbGVkZXNrLWtleSIsInRpbGVkZXNrX2FwaV9yb2xlcyI6InVzZXIifQ.kMtJghcf1Tbm1j5hTnrPhp8iYhNkwITJ6ezokutL4Jo
+
 
 ## Uninstalling the Chart
 
@@ -221,3 +244,4 @@ helm delete my-tiledesk
 ```
 
 The command removes all the Kubernetes components associated with the chart and deletes the release.
+

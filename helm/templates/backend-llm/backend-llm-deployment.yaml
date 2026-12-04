@@ -1,0 +1,224 @@
+{{- if .Values.backendllm_train.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-backendllm-train
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backendllm-train
+spec:
+{{- if not (dig "autoscaling" "enabled" false .Values.backendllm_train) }}
+  replicas: {{ .Values.backendllm_train.replicas | default .Values.replicaCount }}
+{{- end }}
+  selector:
+    matchLabels: {{ include "tiledesk.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: backendllm-train
+  template:
+    metadata:
+    {{- with .Values.podAnnotations }}
+      annotations:       
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+      labels: {{ include "tiledesk.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: backendllm-train
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "tiledesk.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.backendllm_train.image.repository }}:{{ .Values.backendllm_train.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.backendllm_train.image.pullPolicy }} 
+          env:                                             
+            - name: PINECONE_API_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_API_KEY  
+                  optional: true
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: LLM_REDIS_URL
+            - name: TILELLM_ROLE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: TILELLM_ROLE_TRAIN
+            - name: TIMEOUT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: TILELLM_TIMEOUT
+            - name: WORKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: WORKERS_TRAIN     
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: LOG_LEVEL_LLM
+            - name: ENABLE_TASKIQ
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_TASKIQ
+                  optional: true
+            - name: ENABLE_GRAPHRAG
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_GRAPHRAG
+                  optional: true
+            - name: ENABLE_GRAPHRAG_FALKOR
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_GRAPHRAG_FALKOR
+                  optional: true
+            - name: ENABLE_PDF_OCR
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_PDF_OCR
+                  optional: true
+            - name: ENABLE_CONVERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_CONVERSION
+                  optional: true
+            - name: ENABLE_TOOLS_REGISTRY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_TOOLS_REGISTRY
+                  optional: true
+            - name: ENABLE_API_V2
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: ENABLE_API_V2
+                  optional: true
+            - name: KB_ENDPOINT_DEV
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_ENDPOINT_DEV
+            - name: KB_WEBHOOK_TOKEN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_WEBHOOK_TOKEN
+            ######   WORKER: start  ######
+            - name: MONGODB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: MONGODB_URI
+            - name: JOB_TOPIC_EXCHANGE_TRAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: JOB_TOPIC_EXCHANGE_TRAIN
+            - name: AMQP_MANAGER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: AMQP_MANAGER_URL
+            - name: GPTKEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: GPTKEY
+            - name: TRAIN_PREFETCH
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: TRAIN_PREFETCH
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: JWT_SECRET_KEY_LLM
+            - name: TRAINER_LOG
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: TRAINER_LOG
+            ######   WORKER: end  ###### 
+
+            - name: ANALYTICS_INGEST_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: ANALYTICS_INGEST_URL
+                  optional: true
+
+            ######   SCHEDULER: start  ######
+            {{- if ((.Values.scheduler).enabled) }}
+            - name: SCHEDULER_BASEURL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-scheduler
+                  key: SCHEDULER_BASEURL
+            - name: SCHEDULER_TOKEN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-scheduler
+                  key: SCHEDULER_TOKEN
+            - name: SCHEDULER_PROJECT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-scheduler
+                  key: SCHEDULER_PROJECT
+            - name: API_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: API_ENDPOINT
+            {{- end }}
+            ######   SCHEDULER: end  ######
+
+          ports:
+            - name: train-llm-http
+              containerPort: 8000
+              protocol: TCP
+            - name: worker-http
+              containerPort: 3009
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: worker-http
+            # initialDelaySeconds: 600
+            # timeoutSeconds: 180
+          readinessProbe:
+            httpGet:
+              path: /
+              port: worker-http
+            # initialDelaySeconds: 600
+            # timeoutSeconds: 180
+          resources:
+            {{- toYaml .Values.backendllm_train.resources | nindent 12 }}
+      {{- with (.Values.backendllm_train.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.backendllm_train.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.backendllm_train.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end -}}

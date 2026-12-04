@@ -1,0 +1,229 @@
+{{- if .Values.chatbot.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-chatbot
+  labels: {{ include "tiledesk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: chatbot
+spec:
+{{- if not (dig "autoscaling" "enabled" false .Values.chatbot) }}
+  replicas: {{ .Values.chatbot.replicas | default .Values.replicaCount }}
+{{- end }}
+  selector:
+    matchLabels: {{ include "tiledesk.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: chatbot
+  template:
+    metadata:
+    {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+      labels: {{ include "tiledesk.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: chatbot
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "tiledesk.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.chatbot.image.repository }}:{{ .Values.chatbot.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.chatbot.image.pullPolicy }}
+          env:
+            - name: ANALYTICS_INGEST_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: ANALYTICS_INGEST_URL
+                  optional: true
+            - name: API_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: API_ENDPOINT
+            - name: BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: BASE_URL
+            - name: API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: API_URL
+            - name: TILEBOT_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: TILEBOT_ENDPOINT
+            - name: MONGODB_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: MONGODB_URI
+            - name: CACHE_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CACHE_ENABLED
+            - name: CACHE_REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CACHE_REDIS_HOST
+            - name: CACHE_REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CACHE_REDIS_PORT
+            # - name: CACHE_REDIS_PASSWORD
+            #   valueFrom:
+            #     configMapKeyRef:
+            #       name: {{ include "tiledesk.fullname" . }}-config
+            #       key: CACHE_REDIS_PASSWORD
+            - name: FLOW_LOGS_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: FLOW_LOGS_ENABLED
+                  optional: true
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CHATBOT_LOG_LEVEL
+            - name: CHATBOT_MAX_STEPS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CHATBOT_MAX_STEPS
+            - name: CHATBOT_MAX_EXECUTION_TIME
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CHATBOT_MAX_EXECUTION_TIME
+            - name: KB_ENDPOINT_QA
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_ENDPOINT_QA
+            - name: KB_ENDPOINT_QA_GPU
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: KB_ENDPOINT_QA_GPU
+                  optional: true
+            - name: GPTKEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: GPTKEY
+            - name: DOCPARSE_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: DOCSPARSE_BASEURL
+                  optional: true   
+            - name: OPENAI_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: OPENAI_ENDPOINT
+            - name: PINECONE_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_TYPE
+                  optional: true
+            - name: PINECONE_INDEX
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_INDEX
+                  optional: true
+            - name: PINECONE_API_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_API_KEY
+                  optional: true
+            - name: PINECONE_RERANKING_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config-llm
+                  key: PINECONE_RERANKING_MODEL
+                  optional: true
+            - name: AMQP_MANAGER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: AMQP_MANAGER_URL
+            - name: AI_MODELS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: AI_MODELS
+            # Execution traceability add-on (its own release, tiledesk-executions). Inert until
+            # executionsAddon.chatbot.enabled is "true": tybot reads nothing else below while off.
+            # executionsAddon is optional in the install values.
+            {{- if .Values.executionsAddon }}
+            {{- if .Values.executionsAddon.chatbot }}
+            - name: EXECUTIONS_ENABLED
+              value: {{ .Values.executionsAddon.chatbot.enabled | default "false" | quote }}
+            - name: EXECUTIONS_AMQP_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: CLOUDAMQP_URL
+            # The add-on's internal listener (not its public port): resume past the Redis checkpoint.
+            - name: EXECUTIONS_SERVICE_URL
+              value: {{ .Values.executionsAddon.chatbot.serviceUrl | quote }}
+            # From the add-on release's Secret, by name (its contract); absent until that release exists.
+            {{- range $k := list "EXECUTIONS_SEAL_PUBLIC_KEY" "EXECUTIONS_SEAL_KID" "EXECUTIONS_STATE_HASH_KEY" "EXECUTIONS_SERVICE_TOKEN" }}
+            - name: {{ $k }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.executionsAddon.secretName }}
+                  key: {{ $k }}
+                  optional: true
+            {{- end }}
+            {{- else }}
+            - name: EXECUTIONS_ENABLED
+              value: "false"
+            {{- end }}
+            {{- else }}
+            - name: EXECUTIONS_ENABLED
+              value: "false"
+            {{- end }}
+          ports:
+            - name: chatbot-http
+              containerPort: 3000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: chatbot-http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: chatbot-http
+          resources:
+            {{- toYaml .Values.chatbot.resources | nindent 12 }}
+      {{- with (.Values.server.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.server.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end -}}

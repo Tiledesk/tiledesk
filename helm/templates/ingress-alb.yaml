@@ -1,0 +1,32 @@
+{{- if and .Values.ingress.alb.enabled (or .Values.ingress.alb.host .Values.ingress.hosts.hostip.name) }}
+{{- $host := .Values.ingress.alb.host | default .Values.ingress.hosts.hostip.name }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "tiledesk.fullname" . }}-alb
+  namespace: {{ .Values.ingress.alb.namespace }}
+  labels:
+    {{- include "tiledesk.labels" . | nindent 4 }}
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: {{ .Values.ingress.alb.scheme | quote }}
+    alb.ingress.kubernetes.io/target-type: {{ .Values.ingress.alb.targetType | quote }}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    {{- with .Values.ingress.alb.certificateArn }}
+    alb.ingress.kubernetes.io/certificate-arn: {{ . | quote }}
+    {{- end }}
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds={{ .Values.ingress.alb.idleTimeoutSeconds }}
+spec:
+  ingressClassName: alb
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.ingress.alb.backend.service }}
+                port:
+                  number: {{ .Values.ingress.alb.backend.port }}
+{{- end }}
