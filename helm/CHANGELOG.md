@@ -1,3 +1,9 @@
+# 1.2.0 ( app v. 3.5.9 )
+👉 Updated Tiledesk Server: 3.5.9
+
+# 1.1.108 ( app v. 2.17.23 )
+👉 Updated Tiledesk Server: 2.17.23
+
 # 1.1.108 ( app v. 2.17.23 )
 👉 Updated Tiledesk Server: 2.17.23
 
