@@ -798,6 +798,18 @@ spec:
                   name: {{ include "tiledesk.fullname" . }}-config
                   key: FLOW_ATTRIBUTES_TTL
                   optional: true
+            - name: DISABLE_SIGNIN
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: DISABLE_SIGNIN
+                  optional: true
+            - name: DISABLE_SIGNUP
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "tiledesk.fullname" . }}-config
+                  key: DISABLE_SIGNUP
+                  optional: true
             # - name: TILEBOT_ENDPOINT
             #   valueFrom:
             #     configMapKeyRef:
