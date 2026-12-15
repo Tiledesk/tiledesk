@@ -301,7 +301,7 @@ dashboard:
   resources: {}
   image:
     repository: tiledesk.docker.scarf.sh/tiledesk/tiledesk-dashboard
-    tag: 2.7.165-im
+    tag: 2.7.166-im
   service:
     type: ClusterIP
     port: 80
@@ -315,7 +315,7 @@ cds:
   resources: {}
   image:
     repository: tiledesk.docker.scarf.sh/tiledesk/design-studio
-    tag: 1.40.9-im
+    tag: 1.40.10-im
   service:
     type: ClusterIP
     port: 80

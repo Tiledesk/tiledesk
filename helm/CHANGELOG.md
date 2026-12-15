@@ -1,3 +1,7 @@
+# 1.1.110 ( app v. 2.17.24 )
+👉 Updated Tiledesk Dashboard: 2.7.166-im
+👉 Updated Tiledesk CDS: 1.40.10-im
+
 # 1.1.109 ( app v. 2.17.24 )
 👉 Updated Tiledesk Server: 2.17.24
 
